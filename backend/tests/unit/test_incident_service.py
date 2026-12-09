@@ -1,5 +1,4 @@
 """Tests for incident service."""
-import pytest
 from app.models import IncidentStatus
 
 class TestIncidentTransitions:
