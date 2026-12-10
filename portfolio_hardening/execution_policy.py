@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 
 
 ALLOWED_ACTIONS = frozenset({"read_evidence", "rerun_analysis", "approve_execution"})
