@@ -100,15 +100,15 @@ CI also validates CodeQL, dependency review, Scorecard, and the repository's Doc
 
 ## Verified results
 
-Measured at commit `54c3929` (Python 3.12; synthetic deterministic fixtures, no external services required).
+Measured at commit `adcb569` (Python 3.12; synthetic deterministic fixtures, no external services required).
 
 **Test suite**
-- 78 passed, 0 failed, from three non-overlapping invocations:
-  - `cd backend && APP_ENV=test python -m pytest tests -q --cov=app --cov-report=term` - 66 passed, 78% line coverage of `app/` (863 statements, 190 missed), no Postgres or Redis needed (backend Settings require four test-only values: `secret_key`, `postgres_password`, `jwt_secret_key`, `default_admin_password`, supplied via a local untracked `backend/.env`).
+- 104 passed, 0 failed, from three non-overlapping invocations:
+  - `cd backend && APP_ENV=test python -m pytest tests -q --cov=app --cov-report=term` - 92 passed, 83% line coverage of `app/` (863 statements, 145 missed), no Postgres or Redis needed (backend Settings require four test-only values: `secret_key`, `postgres_password`, `jwt_secret_key`, `default_admin_password`, supplied via a local untracked `backend/.env`).
   - `APP_ENV=test PYTHONPATH=backend python -m pytest tests/test_portfolio_execution_policy.py -q` - 4 passed.
   - `cd backend && python -m pytest ../evaluation/rag/test_rag_eval.py -q` - 8 passed.
 
-**Coverage by module** (`app/`, same run as above): `services/incident_service.py` 100%, `config.py` 100%, `models` 100%, `schemas` 100%, `services/knowledge_service.py` 100%, `ai/tools/runbooks.py` 76%, `simulator/scenarios.py` 67%, `simulator/telemetry.py` 64%, `database.py` 47%, `main.py` 45%.
+**Coverage by module** (`app/`, same run as above): `services/incident_service.py` 100%, `config.py` 100%, `models` 100%, `schemas` 100%, `services/knowledge_service.py` 100%, `ai/tools/runbooks.py` 76%, `main.py` 68%, `simulator/scenarios.py` 67%, `simulator/telemetry.py` 64%, `database.py` 47%.
 - Fixtures validate engineering behavior (state transitions, approval gating, offline retrieval contracts); they are not production model benchmarks (see [Evaluation integrity](#evaluation-integrity)).
 
 ## Security model
