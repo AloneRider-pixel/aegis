@@ -33,6 +33,14 @@ def auth_headers(role=UserRole.ENGINEER.value):
     return {"Authorization": f"Bearer {token}"}
 
 
+def mock_db():
+    # AsyncMock turns every child attribute into a coroutine function; db.add is
+    # synchronous in SQLAlchemy, so keep it a plain MagicMock.
+    db = AsyncMock()
+    db.add = MagicMock()
+    return db
+
+
 def client_with_db(db):
     app.dependency_overrides[get_db] = lambda: db
     return AsyncClient(transport=ASGITransport(app=app), base_url="http://test")
@@ -183,7 +191,7 @@ class TestAuthRoutes:
 
     @pytest.mark.asyncio
     async def test_login_rejects_unknown_email(self):
-        db = AsyncMock()
+        db = mock_db()
         db.execute.return_value = MagicMock(scalar_one_or_none=MagicMock(return_value=None))
 
         async with client_with_db(db) as client:
@@ -197,7 +205,7 @@ class TestAuthRoutes:
         user = SimpleNamespace(
             id=uuid.uuid4(), email="oncall@aegis.io", hashed_password="hashed", full_name="On Call", role=UserRole.ENGINEER
         )
-        db = AsyncMock()
+        db = mock_db()
         db.execute.return_value = MagicMock(scalar_one_or_none=MagicMock(return_value=user))
 
         async def reject(*args, **kwargs):
@@ -215,7 +223,7 @@ class TestAuthRoutes:
         user = SimpleNamespace(
             id=uuid.uuid4(), email="oncall@aegis.io", hashed_password="hashed", full_name="On Call", role=UserRole.ENGINEER
         )
-        db = AsyncMock()
+        db = mock_db()
         db.execute.return_value = MagicMock(scalar_one_or_none=MagicMock(return_value=user))
 
         async def accept(*args, **kwargs):
@@ -233,7 +241,7 @@ class TestAuthRoutes:
 
     @pytest.mark.asyncio
     async def test_login_rate_limits_after_five_attempts(self):
-        db = AsyncMock()
+        db = mock_db()
         db.execute.return_value = MagicMock(scalar_one_or_none=MagicMock(return_value=None))
 
         async with client_with_db(db) as client:
@@ -256,7 +264,7 @@ class TestIncidentRoutes:
 
     @pytest.mark.asyncio
     async def test_list_serialises_incidents(self):
-        db = AsyncMock()
+        db = mock_db()
         db.execute.return_value = scalar_result([fake_incident()])
 
         async with client_with_db(db) as client:
@@ -273,7 +281,7 @@ class TestIncidentRoutes:
 
     @pytest.mark.asyncio
     async def test_list_passes_filters_through(self):
-        db = AsyncMock()
+        db = mock_db()
         db.execute.return_value = scalar_result([])
 
         async with client_with_db(db) as client:
@@ -287,7 +295,7 @@ class TestIncidentRoutes:
 
     @pytest.mark.asyncio
     async def test_create_returns_the_new_id(self):
-        db = AsyncMock()
+        db = mock_db()
 
         async with client_with_db(db) as client:
             response = await client.post(
@@ -304,7 +312,7 @@ class TestIncidentRoutes:
 
     @pytest.mark.asyncio
     async def test_create_rejects_an_unknown_severity(self):
-        db = AsyncMock()
+        db = mock_db()
         app.dependency_overrides[get_db] = lambda: db
 
         async with AsyncClient(
@@ -319,7 +327,7 @@ class TestIncidentRoutes:
 
     @pytest.mark.asyncio
     async def test_detail_404_when_missing(self):
-        db = AsyncMock()
+        db = mock_db()
         db.execute.return_value = MagicMock(scalar_one_or_none=MagicMock(return_value=None))
 
         async with client_with_db(db) as client:
@@ -340,7 +348,7 @@ class TestIncidentRoutes:
             details={"note": "paged"},
             created_at=datetime(2026, 1, 2, 3, 5, 0),
         )
-        db = AsyncMock()
+        db = mock_db()
         db.execute.side_effect = [
             MagicMock(scalar_one_or_none=MagicMock(return_value=incident)),
             scalar_result([event]),
@@ -363,7 +371,7 @@ class TestReadOnlyRoutes:
         service = SimpleNamespace(
             id=uuid.uuid4(), name="checkout", team="payments", environment="production", health_status="healthy"
         )
-        db = AsyncMock()
+        db = mock_db()
         db.execute.return_value = scalar_result([service])
 
         async with client_with_db(db) as client:
@@ -377,7 +385,7 @@ class TestReadOnlyRoutes:
         doc = SimpleNamespace(
             id=uuid.uuid4(), title="Runbook", content="x" * 900, document_type="runbook", service="checkout"
         )
-        db = AsyncMock()
+        db = mock_db()
         db.execute.return_value = scalar_result([doc])
 
         async with client_with_db(db) as client:
@@ -397,7 +405,7 @@ class TestReadOnlyRoutes:
 
     @pytest.mark.asyncio
     async def test_document_upload_flushes_and_returns_id(self):
-        db = AsyncMock()
+        db = mock_db()
 
         async with client_with_db(db) as client:
             response = await client.post(
@@ -426,7 +434,7 @@ class TestReadOnlyRoutes:
             total_cost_usd=1.2,
             created_at=datetime(2026, 1, 2, 3, 4, 5),
         )
-        db = AsyncMock()
+        db = mock_db()
         db.execute.return_value = scalar_result([run])
 
         async with client_with_db(db) as client:
@@ -437,7 +445,7 @@ class TestReadOnlyRoutes:
 
     @pytest.mark.asyncio
     async def test_evaluation_run_persists_a_row(self):
-        db = AsyncMock()
+        db = mock_db()
 
         async with client_with_db(db) as client:
             response = await client.post(
@@ -462,7 +470,7 @@ class TestReadOnlyRoutes:
             details={"to": "acknowledged"},
             created_at=datetime(2026, 1, 2, 3, 4, 5),
         )
-        db = AsyncMock()
+        db = mock_db()
         db.execute.return_value = scalar_result([log])
 
         async with client_with_db(db) as client:
@@ -483,7 +491,7 @@ class TestReadOnlyRoutes:
 class TestSimulatorRoutes:
     @pytest.mark.asyncio
     async def test_scenarios_are_listed(self):
-        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        async with client_with_db(mock_db()) as client:
             response = await client.get("/api/simulator/scenarios", headers=auth_headers())
 
         assert response.status_code == 200
