@@ -167,6 +167,7 @@ async def update_incident_investigation(
     alternative_hypotheses: list[dict] | None = None,
     recommended_remediation: dict | None = None,
     investigation_trace: list[dict] | None = None,
+    remediation_result: dict | None = None,
 ):
     """Update incident with AI investigation results."""
     result = await db.execute(select(Incident).where(Incident.id == uuid.UUID(incident_id)))
@@ -186,6 +187,8 @@ async def update_incident_investigation(
         incident.recommended_remediation = recommended_remediation
     if investigation_trace is not None:
         incident.investigation_trace = investigation_trace
+    if remediation_result is not None:
+        incident.remediation_result = remediation_result
 
     await db.flush()
     return incident
