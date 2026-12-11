@@ -15,7 +15,7 @@ psycopg2-binary==2.9.13
 redis==8.2.0
 
 # AI
-langgraph>=1.2.24
+langgraph>=1.2.25
 langchain-core>=1.9.2
 langchain-openai>=1.8.5
 openai>=3.65.0
