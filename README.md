@@ -100,13 +100,16 @@ CI also validates CodeQL, dependency review, Scorecard, and the repository's Doc
 
 ## Verified results
 
-Measured at commit `11bc44d` (Python 3.12; synthetic deterministic fixtures, no external services required).
+Measured at commit `54ee9a0` (Python 3.12; synthetic deterministic fixtures, no external services required).
 
 **Test suite**
-- 50 passed, 0 failed, from three non-overlapping invocations:
-  - `cd backend && APP_ENV=test python -m pytest tests/unit tests/integration -q` - 38 passed (backend Settings require four test-only values: `secret_key`, `postgres_password`, `jwt_secret_key`, `default_admin_password`, supplied via a local untracked `backend/.env`).
+- 126 passed, 0 failed, from three non-overlapping invocations:
+  - `cd backend && APP_ENV=test python -m pytest tests -q --cov=app --cov-report=term` - 114 passed, no Postgres or Redis needed (backend Settings require four test-only values: `secret_key`, `postgres_password`, `jwt_secret_key`, `default_admin_password`, supplied via a local untracked `backend/.env`).
   - `APP_ENV=test PYTHONPATH=backend python -m pytest tests/test_portfolio_execution_policy.py -q` - 4 passed.
   - `cd backend && python -m pytest ../evaluation/rag/test_rag_eval.py -q` - 8 passed.
+- Line coverage of `app/` in that run: 89% (865 statements, 96 missed) over every module except `app/ai/agent` and the `app/ai/tools` adapters, or 79% overall (1067 statements, 221 missed). The agent package is only imported by the investigation route and is exercised there with a stubbed graph, so its own bodies stay uncovered and are excluded from the headline figure.
+
+**Coverage by module** (`app/`, same run as above): `services/incident_service.py` 100%, `config.py` 100%, `models` 100%, `schemas` 100%, `services/knowledge_service.py` 100%, `database.py` 100%, `main.py` 88%, `ai/tools/runbooks.py` 76%, `simulator/scenarios.py` 67%, `simulator/telemetry.py` 64%, `ai/agent/graph.py` 24%.
 - Fixtures validate engineering behavior (state transitions, approval gating, offline retrieval contracts); they are not production model benchmarks (see [Evaluation integrity](#evaluation-integrity)).
 
 ## Security model
