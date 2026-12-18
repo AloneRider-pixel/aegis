@@ -18,7 +18,7 @@ redis==8.2.0
 langgraph>=1.2.25
 langchain-core>=1.9.2
 langchain-openai>=1.8.8
-openai>=3.65.0
+openai>=3.68.0
 tiktoken>=0.14.0
 
 # Auth
